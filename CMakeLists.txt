@@ -15,7 +15,7 @@ else()
     target_compile_options(offbeat_core PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
-# Tests
+# --- Tests ---
 include(FetchContent)
 FetchContent_Declare(
     googletest
@@ -30,3 +30,16 @@ target_link_libraries(offbeat_tests PRIVATE offbeat_core GTest::gtest_main)
 
 include(GoogleTest)
 gtest_discover_tests(offbeat_tests)
+
+# -- Sanitizers (set by presets) ---
+set(OFFBEAT_SANITIZER "" CACHE STRING "Sanitizer to enable: address, thread, or empty")
+
+if(OFFBEAT_SANITIZER AND MSVC)
+    message(WARNING "Sanitizer presets run in Linux CI; ignoring on MSVC.")
+elseif(OFFBEAT_SANITIZER STREQUAL "address")
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+elseif(OFFBEAT_SANITIZER STREQUAL "thread")
+    add_compile_options(-fsanitize=thread -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=thread)
+endif()
